@@ -1,0 +1,36 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: simple-app
+  namespace: plus
+  annotations:
+    #kubernetes.io/ingress.class: "nginx"
+    nginx.org/rewrite-target: /
+    nginx.org/redirect-to-https: "true"
+    nginx.org/proxy-connect-timeout: "10s"
+    nginx.org/proxy-read-timeout: "30s"
+    nginx.org/client-max-body-size: "10m"
+    nginx.org/hsts: "true"
+    nginx.org/hsts-max-age: "31536000"
+    nginx.org/hsts-include-subdomains: "true"
+    #nginx.org/ssl-services: "simple-app"
+    nginx.org/websocket-services: "simple-app"
+    nginx.org/location-snippets: |
+      add_header X-App-Environment "nginx-plus" always;
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - app.plus.local
+      secretName: simple-app-tls
+  rules:
+    - host: app.plus.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: simple-app
+                port:
+                  number: 80

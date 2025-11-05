@@ -1,0 +1,21 @@
+apiVersion: k8s.nginx.org/v1
+kind: VirtualServer
+metadata:
+  name: simple-app
+  namespace: plus
+spec:
+  host: app.plus.local
+  tls:
+    secret: simple-app-tls
+    redirect:
+      enable: true
+  upstreams:
+    - name: simple-app
+      service: simple-app
+      port: 80
+  routes:
+    - path: ~^/(.*)
+      action:
+        proxy:
+          upstream: simple-app
+          rewritePath: /$1

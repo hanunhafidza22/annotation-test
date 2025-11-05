@@ -1,0 +1,33 @@
+apiVersion: k8s.nginx.org/v1
+kind: VirtualServer
+metadata:
+  name: simple-app
+  namespace: plus
+spec:
+  host: app.plus.local
+  tls:
+    secret: simple-app-tls
+    redirect:
+      enable: true
+  upstreams:
+    - name: simple-app
+      service: simple-app
+      port: 80
+      lb-method: round_robin
+      fail-timeout: 10s
+      max-fails: 1
+      max-conns: 32
+      keepalive: 32
+      connect-timeout: 30s
+      read-timeout: 30s
+      send-timeout: 30s
+      next-upstream: "error timeout non_idempotent"
+      next-upstream-timeout: 5s
+      next-upstream-tries: 10
+      client-max-body-size: 10m
+      tls:
+        enable: false
+  routes:
+    - path: /
+      action:
+        pass: simple-app
